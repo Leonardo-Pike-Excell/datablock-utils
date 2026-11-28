@@ -110,8 +110,7 @@ def get_light_props(light: bpy.types.Light) -> tuple[Any, ...]:
       light.energy,
       light.exposure,
       light.use_shadow,
-      light.normalize,
-    ]
+      light.normalize,]
     match light.type:
         case 'AREA':
             props.extend((light.size, light.size_y, light.shape))
@@ -240,7 +239,8 @@ def contents_of_ntrees(
 ) -> defaultdict[str, list[NodeProperties]]:
     content_map = defaultdict(list)
     for id_data in bl_data:
-        if not is_local_id(id_data) or (not isinstance(id_data, NodeTree) and not id_data.use_nodes):
+        if not is_local_id(id_data) or (not isinstance(id_data, NodeTree)
+          and not id_data.use_nodes):
             continue
 
         ntree = id_data if isinstance(id_data, NodeTree) else id_data.node_tree
@@ -442,7 +442,7 @@ def find_duplicate_images() -> None:
 _MESH_SELECT_ATTRS = ('.select_vert', '.select_edge', '.select_poly')
 
 
-def _mesh_attr_names(mesh: bpy.types.Mesh) -> set[str]:
+def mesh_attr_names(mesh: bpy.types.Mesh) -> set[str]:
     return {a.name for a in mesh.attributes}
 
 
@@ -451,14 +451,15 @@ def find_duplicate_meshes() -> None:
     # 5.2+: temporarily strip select attrs then skip pairs with mismatched remaining attr sets.
     use_52_attr_gate = bpy.app.version >= (5, 2, 0)
     # Snapshot edit selection so Find does not permanently clear it.
-    attr_copies: defaultdict[bpy.types.Mesh, list[tuple[tuple[str, str, str], list[bool]]]] = defaultdict(list)
+    attr_copies: defaultdict[bpy.types.Mesh, list[tuple[tuple[str, str, str],
+      list[bool]]]] = defaultdict(list)
     if use_52_attr_gate:
         for mesh in meshes:
             for name in _MESH_SELECT_ATTRS:
                 if name in mesh.attributes:
                     attr = mesh.attributes[name]
                     attr_copies[mesh].append(
-                        ((name, attr.data_type, attr.domain), [i.value for i in attr.data]))
+                      ((name, attr.data_type, attr.domain), [i.value for i in attr.data]))
                     mesh.attributes.remove(attr)
 
     seen = set()
@@ -468,7 +469,7 @@ def find_duplicate_meshes() -> None:
             if {m1, m2} in seen or m1 == m2:
                 continue
 
-            if use_52_attr_gate and _mesh_attr_names(m1) != _mesh_attr_names(m2):
+            if use_52_attr_gate and mesh_attr_names(m1) != mesh_attr_names(m2):
                 seen.add(frozenset((m1, m2)))
                 continue
 
